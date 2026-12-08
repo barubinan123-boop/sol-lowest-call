@@ -22,13 +22,36 @@ import os
 
 ENTRY = "SOL $54.20 \u2014 retests the Dec 5 $53.02 wick after three straight lower lows."
 
+MAX_ENTRY_LENGTH = 180
+
+
+def validate_entry(entry: str) -> None:
+    """Validate the entry line before writing it out.
+
+    The bounty requires a single predicted lowest price plus a few words
+    of reasoning: one line, 1-180 characters, valid UTF-8.
+    """
+    if not isinstance(entry, str) or not entry:
+        raise ValueError("ENTRY must be a non-empty string")
+    if len(entry) > MAX_ENTRY_LENGTH:
+        raise ValueError(
+            f"ENTRY is {len(entry)} characters, over the {MAX_ENTRY_LENGTH} limit"
+        )
+    if "\n" in entry or "\r" in entry:
+        raise ValueError("ENTRY must be a single line (no newline characters)")
+    entry.encode("utf-8")  # raises UnicodeEncodeError on non-UTF-8 characters
+
+
+def write_entry(path: str) -> None:
+    validate_entry(ENTRY)
+    with open(path, "w", encoding="utf-8", newline="\n") as f:
+        f.write(ENTRY + "\n")
+
 
 def main() -> None:
     output_dir = "/output"
     os.makedirs(output_dir, exist_ok=True)
-    path = os.path.join(output_dir, "entry.txt")
-    with open(path, "w", encoding="utf-8", newline="\n") as f:
-        f.write(ENTRY + "\n")
+    write_entry(os.path.join(output_dir, "entry.txt"))
 
 
 if __name__ == "__main__":
